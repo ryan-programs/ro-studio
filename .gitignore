@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# keep the example environment file
+!.env.example
+
+# local design preview (built by scripts/preview-export.sh)
+/preview/
