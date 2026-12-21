@@ -121,10 +121,6 @@ export const services: Service[] = [
         includes: ["Multiple vehicles", "Edited digital gallery", "Final pricing based on the number of vehicles"],
       },
     ],
-    notes: [
-      "License plates are removed from any photos shared on the RO STUDIO website or social media.",
-      "In your own gallery, plates stay as they are unless you'd like them removed. Just say so when you book.",
-    ],
   },
   {
     id: "food-product",

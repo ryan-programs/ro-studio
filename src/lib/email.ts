@@ -1,6 +1,6 @@
 import { Resend } from "resend";
 import { site } from "@/content/site";
-import { serviceLabel, type Inquiry } from "./inquiry";
+import { isAutomotive, plateLabel, serviceLabel, type Inquiry } from "./inquiry";
 
 /**
  * Sends an inquiry to the studio through Resend. Server-only: imported
@@ -33,6 +33,7 @@ export async function sendInquiryEmail(inquiry: Inquiry): Promise<SendResult> {
     ["Preferred date", inquiry.date || "Not given"],
     ["Location", inquiry.location || "Not given"],
     ["Budget", inquiry.budget || "Not given"],
+    ...(isAutomotive(inquiry.service) ? [["License plate", plateLabel(inquiry.plate)] as [string, string]] : []),
   ];
 
   const text = `${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nProject\n${inquiry.message}\n`;

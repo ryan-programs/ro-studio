@@ -1,10 +1,10 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { submitInquiry } from "@/app/contact/actions";
 import { bookableOptions } from "@/content/services";
-import { budgetOptions, todayInLA, type InquiryField, type InquiryState } from "@/lib/inquiry";
+import { budgetOptions, isAutomotive, plateOptions, todayInLA, type InquiryField, type InquiryState } from "@/lib/inquiry";
 
 const initialState: InquiryState = { status: "idle" };
 const groups = [...new Set(bookableOptions.map((o) => o.group))];
@@ -26,13 +26,14 @@ type FieldProps = {
 function Field({ name, label, hint, optional, error, children }: FieldProps) {
   const id = `inquiry-${name}`;
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
+  const control = children({ id, "aria-invalid": Boolean(error), "aria-describedby": describedBy });
   return (
     <div>
       <label htmlFor={id} className="flex items-baseline justify-between gap-4 text-small">
         <span className="font-medium">{label}</span>
         {optional ? <span className="text-umber">Optional</span> : null}
       </label>
-      {children({ id, "aria-invalid": Boolean(error), "aria-describedby": describedBy })}
+      {control}
       {hint ? (
         <p id={`${id}-hint`} className="mt-2 text-caption text-umber">
           {hint}
@@ -56,28 +57,35 @@ export function ContactFormWithPackage() {
 
 export function ContactForm({ initialService = "" }: { initialService?: string }) {
   const [state, formAction, pending] = useActionState(submitInquiry, initialState);
-  const startedRef = useRef<HTMLInputElement>(null);
   const dateRef = useRef<HTMLInputElement>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
   const started = useRef(0);
+  // Which service is chosen, so the automotive-only question can appear.
+  const [service, setService] = useState(initialService);
+  const [budget, setBudget] = useState("");
 
-  // Browser-only values: today's date, and when the visitor first opened the form
-  // (spam timing). React resets hidden fields after each attempt, so the original
-  // start time is written back after every state change.
+  // Browser-only values: today's date, and when the visitor opened the form.
   useEffect(() => {
     dateRef.current?.setAttribute("min", todayInLA());
+    started.current = Date.now();
   }, []);
-  useEffect(() => {
-    if (!started.current) started.current = Date.now();
-    if (startedRef.current) startedRef.current.value = String(started.current);
-  }, [state]);
+
+  // Submitting by hand (rather than <form action>) keeps React from resetting
+  // the fields after each attempt, so nothing the visitor entered is lost.
+  // The start time is attached here for the spam check.
+  const submit = (ev: React.FormEvent<HTMLFormElement>) => {
+    ev.preventDefault();
+    const formData = new FormData(ev.currentTarget);
+    formData.set("startedAt", String(started.current));
+    startTransition(() => formAction(formData));
+  };
 
   // After a failed submission, move focus to the first problem so it is announced.
   useEffect(() => {
     if (state.status === "invalid") {
-      const first = formRef.current?.querySelector<HTMLElement>("[aria-invalid=true]");
+      const first = formRef.current?.querySelector<HTMLElement>("[aria-invalid=true], [data-invalid=true]");
       (first ?? summaryRef.current)?.focus();
     } else if (state.status === "error") {
       summaryRef.current?.focus();
@@ -88,7 +96,7 @@ export function ContactForm({ initialService = "" }: { initialService?: string }
   const e = state.errors ?? {};
 
   return (
-    <form ref={formRef} action={formAction} noValidate className="space-y-9">
+    <form ref={formRef} onSubmit={submit} noValidate className="space-y-9">
       {state.status !== "idle" && state.message ? (
         <div
           ref={summaryRef}
@@ -126,10 +134,10 @@ export function ContactForm({ initialService = "" }: { initialService?: string }
         {(a) => (
           <select
             {...a}
-            key={v.service ?? initialService}
             name="service"
             required
-            defaultValue={v.service ?? initialService}
+            value={service}
+            onChange={(ev) => setService(ev.target.value)}
             className={`${inputClass} appearance-none bg-[length:12px] bg-[right_2px_center] bg-no-repeat pr-8`}
             style={{
               backgroundImage:
@@ -154,6 +162,38 @@ export function ContactForm({ initialService = "" }: { initialService?: string }
           </select>
         )}
       </Field>
+
+      {isAutomotive(service) ? (
+        <fieldset
+          aria-describedby={e.plate ? "inquiry-plate-error" : "inquiry-plate-hint"}
+          className="border-l border-sandstone pl-5"
+        >
+          <legend className="text-small font-medium">Would you like your license plate removed from the photos?</legend>
+          <p id="inquiry-plate-hint" className="mt-2 text-caption text-umber">
+            Plates can be edited out of your images for privacy.
+          </p>
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:gap-8">
+            {plateOptions.map((o) => (
+              <label key={o.value} className="flex cursor-pointer items-center gap-3 text-body">
+                <input
+                  type="radio"
+                  name="plate"
+                  value={o.value}
+                  defaultChecked={v.plate === o.value}
+                  data-invalid={Boolean(e.plate)}
+                  className="h-4 w-4 accent-charcoal"
+                />
+                {o.label}
+              </label>
+            ))}
+          </div>
+          {e.plate ? (
+            <p id="inquiry-plate-error" className="mt-3 text-small text-[#9b2c1f]">
+              {e.plate}
+            </p>
+          ) : null}
+        </fieldset>
+      ) : null}
 
       <div className="grid gap-9 sm:grid-cols-2 sm:gap-x-8">
         <Field name="date" label="Preferred date" optional error={e.date}>
@@ -186,9 +226,9 @@ export function ContactForm({ initialService = "" }: { initialService?: string }
         {(a) => (
           <select
             {...a}
-            key={v.budget ?? ""}
             name="budget"
-            defaultValue={v.budget ?? ""}
+            value={budget}
+            onChange={(ev) => setBudget(ev.target.value)}
             className={`${inputClass} appearance-none bg-[length:12px] bg-[right_2px_center] bg-no-repeat pr-8`}
             style={{
               backgroundImage:
@@ -210,7 +250,6 @@ export function ContactForm({ initialService = "" }: { initialService?: string }
         <label htmlFor="inquiry-company">Company</label>
         <input id="inquiry-company" name="company" type="text" tabIndex={-1} autoComplete="off" />
       </div>
-      <input ref={startedRef} type="hidden" name="startedAt" defaultValue="0" />
 
       <div className="flex flex-col gap-4 border-t border-sandstone pt-8 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-caption text-umber">Your details are only used to reply to your inquiry.</p>

@@ -7,7 +7,7 @@ import { inquirySchema, SENT_COOKIE, type InquiryField, type InquiryState } from
 import { allow } from "@/lib/rate-limit";
 import { site } from "@/content/site";
 
-const fields: InquiryField[] = ["name", "email", "service", "date", "location", "message", "budget"];
+const fields: InquiryField[] = ["name", "email", "service", "date", "location", "message", "budget", "plate"];
 const MIN_FILL_MS = 3000; // people take longer than this; most bots don't
 
 export async function submitInquiry(_prev: InquiryState, formData: FormData): Promise<InquiryState> {

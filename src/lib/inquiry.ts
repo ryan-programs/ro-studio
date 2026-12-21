@@ -16,7 +16,17 @@ export const budgetOptions = [
   "Not sure yet",
 ] as const;
 
-export const inquirySchema = z.object({
+export const plateOptions = [
+  { value: "remove", label: "Remove my plate" },
+  { value: "keep", label: "Keep it as it is" },
+  { value: "unsure", label: "Not sure yet" },
+] as const;
+
+/** Automotive packages ask whether the client wants their license plate removed. */
+export const isAutomotive = (serviceId: string) => serviceId.startsWith("auto-");
+
+export const inquirySchema = z
+  .object({
   name: z.string().trim().min(2, "Please enter your name.").max(100, "Please keep your name under 100 characters."),
   email: z
     .string()
@@ -36,7 +46,13 @@ export const inquirySchema = z.object({
     .min(20, "Please tell Ryan a little more about your project (at least 20 characters).")
     .max(4000, "Please keep the description under 4,000 characters."),
   budget: z.string().refine((v) => v === "" || (budgetOptions as readonly string[]).includes(v), "Please choose a budget from the list."),
-});
+  plate: z.string().refine((v) => v === "" || plateOptions.some((o) => o.value === v), "Please choose one of the options."),
+  })
+  .superRefine((d, ctx) => {
+    if (isAutomotive(d.service) && !d.plate) {
+      ctx.addIssue({ code: "custom", path: ["plate"], message: "Please let Ryan know whether to remove your license plate." });
+    }
+  });
 
 export type Inquiry = z.infer<typeof inquirySchema>;
 export type InquiryField = keyof Inquiry;
@@ -51,6 +67,10 @@ export type InquiryState = {
 /** Today's date in the studio's time zone, as YYYY-MM-DD. */
 export function todayInLA() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date());
+}
+
+export function plateLabel(value: string) {
+  return plateOptions.find((o) => o.value === value)?.label ?? "";
 }
 
 export function serviceLabel(id: string) {
