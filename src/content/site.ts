@@ -11,10 +11,10 @@ export const site = {
   founder: "Ryan Orozco",
   location: "Simi Valley, California",
   serviceArea: "Simi Valley and nearby areas",
-  email: "ryanstudiophotos@gmail.com",
+  email: "rostudiophotos@gmail.com",
   // Production address, used for canonical links, the sitemap and social previews.
   // NEXT_PUBLIC_SITE_URL can override it (e.g. for a different domain).
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.NODE_ENV === "production" ? "https://simivalleyphotos.com" : "http://localhost:3000"),
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.NODE_ENV === "production" ? "https://www.simivalleyphotos.com" : "http://localhost:3000"),
   // Add profiles here, e.g. { label: "Instagram", href: "https://www.instagram.com/yourhandle" }.
   // An empty list hides the links. TODO: Ryan's Instagram handle.
   socials: [] as { label: string; href: string }[],
