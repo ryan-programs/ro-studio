@@ -10,7 +10,7 @@ All words, photos and prices live in `src/content/`. Pages read from these files
 
 | To change | Edit |
 | --- | --- |
-| Studio name, email, location, social links | `src/content/site.ts` |
+| Studio name, email, location, website address, social links | `src/content/site.ts` |
 | Homepage text and photos | `src/content/home.ts` |
 | Portfolio projects and their photos | `src/content/projects.ts` |
 | Category names and cover photos | `src/content/categories.ts` |

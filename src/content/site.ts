@@ -12,14 +12,9 @@ export const site = {
   location: "Simi Valley, California",
   serviceArea: "Simi Valley and nearby areas",
   email: "ryanstudiophotos@gmail.com",
-  // Production URL, used for canonical links, the sitemap and social previews.
-  // Set NEXT_PUBLIC_SITE_URL once you have a custom domain; on Vercel the
-  // project's production address is used automatically until then.
-  url:
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL
-      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : "http://localhost:3000"),
+  // Production address, used for canonical links, the sitemap and social previews.
+  // NEXT_PUBLIC_SITE_URL can override it (e.g. for a different domain).
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.NODE_ENV === "production" ? "https://simivalleyphotos.com" : "http://localhost:3000"),
   // Add profiles here, e.g. { label: "Instagram", href: "https://www.instagram.com/yourhandle" }.
   // An empty list hides the links. TODO: Ryan's Instagram handle.
   socials: [] as { label: string; href: string }[],
