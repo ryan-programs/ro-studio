@@ -20,8 +20,11 @@ export type SendResult = { ok: true } | { ok: false; reason: "not-configured" | 
 export async function sendInquiryEmail(inquiry: Inquiry): Promise<SendResult> {
   const apiKey = process.env.RESEND_API_KEY;
   const to = process.env.CONTACT_TO_EMAIL || site.email;
-  // Sent from the studio's own domain, verified in Resend.
+  // Sent from the studio's own domain. Until Resend has verified it, sending
+  // falls back to Resend's test sender, which delivers only to the email the
+  // Resend account was created with (the studio email).
   const from = process.env.CONTACT_FROM_EMAIL || "RO STUDIO <inquiries@simivalleyphotos.com>";
+  const fallbackFrom = "RO STUDIO <onboarding@resend.dev>";
 
   const rows: [string, string][] = [
     ["Name", inquiry.name],
@@ -53,14 +56,20 @@ ${rows.map(([k, v]) => `<tr><td style="padding:6px 16px 6px 0;color:#635a50">${k
   }
 
   try {
-    const { error } = await new Resend(apiKey).emails.send({
-      from,
+    const resend = new Resend(apiKey);
+    const message = {
       to,
       replyTo: inquiry.email,
       subject: `New inquiry: ${serviceLabel(inquiry.service)} from ${inquiry.name}`,
       text,
       html,
-    });
+    };
+    let { error } = await resend.emails.send({ from, ...message });
+    if (error && /domain/i.test(error.message) && from !== fallbackFrom) {
+      // The sending domain is not verified (yet): use the test sender instead.
+      console.warn("[inquiry] Sending domain not verified yet; using Resend's test sender.");
+      ({ error } = await resend.emails.send({ from: fallbackFrom, ...message }));
+    }
     if (error) {
       console.error("[inquiry] Resend refused the email:", error.name, error.message);
       return { ok: false, reason: "failed" };
