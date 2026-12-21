@@ -30,7 +30,7 @@ A category appears on the site as soon as it has at least one project with real 
 
 Inquiries are validated on the server, protected against spam (hidden field, minimum fill time, per-visitor rate limit) and sent through Resend. The thank-you page only shows after a successful send.
 
-Environment variables are listed in `.env.example`. Only `RESEND_API_KEY` is required. Without a verified domain in Resend, the form sends from Resend's test address, which only delivers to the email the Resend account was created with.
+Environment variables are listed in `.env.example`. Only `RESEND_API_KEY` is required. Inquiries are sent from `inquiries@simivalleyphotos.com` (the domain is verified in Resend) to the studio email in `src/content/site.ts`, with the client's address as reply-to.
 
 ## Developing locally
 

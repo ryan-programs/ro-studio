@@ -9,7 +9,7 @@ import { serviceLabel, type Inquiry } from "./inquiry";
  * Environment variables (set in .env.local and in Vercel):
  *   RESEND_API_KEY      required in production
  *   CONTACT_TO_EMAIL    where inquiries go (defaults to the studio email)
- *   CONTACT_FROM_EMAIL  verified sender, e.g. "RO STUDIO <inquiries@yourdomain.com>"
+ *   CONTACT_FROM_EMAIL  sender (defaults to inquiries@simivalleyphotos.com, verified in Resend)
  */
 
 const escape = (s: string) =>
@@ -20,9 +20,8 @@ export type SendResult = { ok: true } | { ok: false; reason: "not-configured" | 
 export async function sendInquiryEmail(inquiry: Inquiry): Promise<SendResult> {
   const apiKey = process.env.RESEND_API_KEY;
   const to = process.env.CONTACT_TO_EMAIL || site.email;
-  // Resend's shared test sender works without a domain, but only delivers to the
-  // email address the Resend account was created with.
-  const from = process.env.CONTACT_FROM_EMAIL || "RO STUDIO <onboarding@resend.dev>";
+  // Sent from the studio's own domain, verified in Resend.
+  const from = process.env.CONTACT_FROM_EMAIL || "RO STUDIO <inquiries@simivalleyphotos.com>";
 
   const rows: [string, string][] = [
     ["Name", inquiry.name],
