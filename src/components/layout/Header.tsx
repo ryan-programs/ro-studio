@@ -34,7 +34,7 @@ export function Header() {
                 <Link
                   href={item.href}
                   aria-current={isActive(pathname, item.href) ? "page" : undefined}
-                  className="link-draw text-small tracking-[0.02em]"
+                  className="link-draw text-small tracking-[0.02em] select-none"
                 >
                   {item.label}
                 </Link>
@@ -48,7 +48,7 @@ export function Header() {
           onClick={openMenu}
           aria-haspopup="dialog"
           aria-expanded={open}
-          className="-mr-2 flex items-center gap-3 p-2 text-small md:hidden"
+          className="-mr-2 flex items-center gap-3 p-2 text-small select-none md:hidden"
         >
           Menu
           <span aria-hidden="true" className="flex w-6 flex-col gap-[5px]">
