@@ -210,11 +210,11 @@ const allProjects: Project[] = [
     featured: true,
   },
   {
-    slug: "birds-at-the-pond",
-    title: "Birds at the pond",
+    slug: "local-wildlife",
+    title: "Local wildlife",
     category: "nature",
     year: 2026,
-    summary: "Wigeons, a coot and Canada geese around a local pond.",
+    summary: "Wigeons, a coot, Canada geese and a curious squirrel, photographed close to home.",
     cover: {
       src: "/images/nature/wigeons-on-the-pond.jpg",
       alt: "American wigeons and a coot swimming on clear green water",
@@ -240,14 +240,20 @@ const allProjects: Project[] = [
         width: 1115,
         height: 844,
       },
+      {
+        src: "/images/nature/squirrel-on-fence.jpg",
+        alt: "Fox squirrel clinging to a chain-link fence, looking back at the camera",
+        width: 424,
+        height: 716,
+      },
     ],
   },
   {
-    slug: "garden-and-wildlife",
-    title: "Garden and wildlife",
+    slug: "garden-close-ups",
+    title: "Garden close-ups",
     category: "nature",
     year: 2026,
-    summary: "Close studies of flowers and the animals that visit them.",
+    summary: "Flowers, succulents and citrus, photographed up close.",
     cover: {
       src: "/images/nature/canna-lily.jpg",
       alt: "Orange canna lily lit by sun against dark leaves",
@@ -260,12 +266,6 @@ const allProjects: Project[] = [
         alt: "Orange canna lily lit by sun against dark leaves",
         width: 1600,
         height: 1068,
-      },
-      {
-        src: "/images/nature/squirrel-on-fence.jpg",
-        alt: "Fox squirrel clinging to a chain-link fence, looking back at the camera",
-        width: 424,
-        height: 716,
       },
       {
         src: "/images/nature/statice.jpg",
