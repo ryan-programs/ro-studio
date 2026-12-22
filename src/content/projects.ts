@@ -207,7 +207,6 @@ const allProjects: Project[] = [
         height: 955,
       },
     ],
-    featured: true,
   },
   {
     slug: "local-wildlife",
@@ -293,11 +292,13 @@ const allProjects: Project[] = [
     category: "lifestyle",
     year: 2026,
     summary: "A hand-built garden railway, full of red-painted wood, small details and late afternoon light.",
+    featured: true,
     cover: {
-      src: "/images/lifestyle/handcar.jpg",
-      alt: "Wooden railroad handcar model with red wheels on a short length of track beneath trees",
-      width: 1620,
-      height: 1080,
+      src: "/images/lifestyle/water-tower.jpg",
+      alt: "Red wooden model water tower with ladders and an eagle emblem, lit by low golden sun against evergreens",
+      width: 1068,
+      height: 1602,
+      focus: "50% 40%",
     },
     images: [
       {
@@ -359,10 +360,12 @@ const allProjects: Project[] = [
 const SHOW_SAMPLES = false;
 const hasPhotos = (p: Project) => Boolean(p.cover.src);
 
-/** The projects the site shows: real work first, then samples if enabled. */
+const categoryRank = (p: Project) => categories.findIndex((c) => c.slug === p.category);
+
+/** The projects the site shows: real work first, then in category order (see categories.ts). */
 export const projects: Project[] = allProjects
   .filter((p) => SHOW_SAMPLES || hasPhotos(p))
-  .sort((a, b) => Number(hasPhotos(b)) - Number(hasPhotos(a)));
+  .sort((a, b) => Number(hasPhotos(b)) - Number(hasPhotos(a)) || categoryRank(a) - categoryRank(b));
 
 export const projectsIn = (category: CategorySlug) => projects.filter((p) => p.category === category);
 export const featuredProjects = () => projects.filter((p) => p.featured);

@@ -3,6 +3,12 @@ import type { Category } from "./types";
 /** The eight portfolio categories. Order here is the order on the site. */
 export const categories: Category[] = [
   {
+    slug: "lifestyle",
+    title: "Lifestyle",
+    summary: "Everyday moments, quietly observed.",
+    cover: { src: "/images/lifestyle/wagon-wheel.jpg", alt: "Red wagon wheel leaning against a tree stump surrounded by ivy and rosemary", width: 1080, height: 1386, focus: "45% 60%" },
+  },
+  {
     slug: "portraits",
     title: "Portraits",
     summary: "Individuals, couples and headshots, lit with intention.",
@@ -31,12 +37,6 @@ export const categories: Category[] = [
     title: "Pets",
     summary: "Personality first, patience always.",
     cover: { alt: "Pet photograph", width: 1600, height: 2000, placeholderLabel: "Pets" },
-  },
-  {
-    slug: "lifestyle",
-    title: "Lifestyle",
-    summary: "Everyday moments, quietly observed.",
-    cover: { src: "/images/lifestyle/water-tower.jpg", alt: "Red wooden model water tower lit by low golden sun against evergreens", width: 1068, height: 1602, focus: "50% 45%" },
   },
   {
     slug: "events",
