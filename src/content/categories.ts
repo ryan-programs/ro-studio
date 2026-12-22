@@ -36,7 +36,7 @@ export const categories: Category[] = [
     slug: "lifestyle",
     title: "Lifestyle",
     summary: "Everyday moments, quietly observed.",
-    cover: { alt: "Lifestyle photograph", width: 2400, height: 1600, placeholderLabel: "Lifestyle" },
+    cover: { src: "/images/lifestyle/water-tower.jpg", alt: "Red wooden model water tower lit by low golden sun against evergreens", width: 1068, height: 1602, focus: "50% 45%" },
   },
   {
     slug: "events",
